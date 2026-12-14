@@ -43,49 +43,116 @@ def get_installedversion():
 
 
 def getDatabaseName(dbtype):
-    installed_version = get_installedversion()
+    dbmode = settings('dbmode')
+    autovideodb = settings('autovideodb')
+    dbvidname = settings('dbvidname')
+    dblvidname = settings('dblvidname')
+
+    if dbvidname == 'Default' or dblvidname == 'Default':
+        settings('dbmode', 'Default')
+        settings('dbvidname', 'None')
+        settings('dblvidname', 'None')
+
+    if dbmode == "Auto" and autovideodb != 'None':
+        if dbtype == 'local':
+            return autovideodb + '.db'
+        elif dbtype == 'mysql':
+            return autovideodb
+    elif dbmode == "Manual":
+        if dbtype == 'local':
+            return dblvidname
+        elif dbtype == 'mysql':
+            return dbvidname
+
+    installed_version = get_installedversion()                                   # Default values
     if installed_version == '19' and dbtype == 'local':
         return "MyVideos119.db"
     elif installed_version == '19' and dbtype == 'mysql':
-        return "119"
+        return "MyVideos119"
     elif installed_version == '20'  and dbtype == 'local':
         return "MyVideos121.db"
     elif installed_version == '20' and dbtype == 'mysql':
-        return "121"
+        return "MyVideos121"
     elif installed_version == '21'  and dbtype == 'local':
         return "MyVideos131.db"
     elif installed_version == '21' and dbtype == 'mysql':
-        return "131"
+        return "MyVideos131"
     elif installed_version == '22'  and dbtype == 'local':
-        return "MyVideos137.db"
+        return "MyVideos150.db"
     elif installed_version == '22' and dbtype == 'mysql':
-        return "137"
+        return "MyVideos150"
        
     return "" 
 
 
+def checkKodiAutoDBs():
+
+    try:
+        autovideodb = xbmc.getDatabaseName('videos')
+        automusicdb = xbmc.getDatabaseName('music')
+        autotexturesdb = xbmc.getDatabaseName('textures')
+        dbmode = settings('dbmode')
+        kgenlog = 'KSCleaner autodetected Kodi databases: ' + autovideodb + ', ' + automusicdb + ', ' +   \
+        autotexturesdb
+        kgenlogUpdate(kgenlog, 'Yes')
+        settings('autovideodb', autovideodb)
+        settings('automusicdb', automusicdb)
+        settings('autotexturesdb', autotexturesdb)
+    except:
+        kgenlogUpdate('KSCleaner did not automatically detect databases with this version of Kodi', 'yes')
+        settings('autovideodb', 'None')
+        settings('automusicdb', 'None')
+        settings('autotexturesdb', 'None')
+        settings('dbmode', 'Default')
+        dbmode = 'Default'
+
+
 def getmuDatabaseName(dbtype):
-    installed_version = get_installedversion()
+    dbmode = settings('dbmode')
+    automusicdb = settings('automusicdb')
+    dbmusname = settings('dbmusname')
+    dblmusname = settings('dblmusname')
+
+    if dbmusname == 'Default' or dblmusname == 'Default':
+        settings('dbmode', 'Default')
+        settings('dbmusname', 'None')
+        settings('dblmusname', 'None')
+
+    if dbmode == "Auto" and automusicdb != 'None':
+        if dbtype == 'local':
+            return automusicdb + '.db'
+        elif dbtype == 'mysql':
+            return automusicdb
+    elif dbmode == "Manual":
+        if dbtype == 'local':
+            return dblmusname
+        elif dbtype == 'mysql':
+            return dbmusname
+
+    installed_version = get_installedversion()                                   # Default values
     if installed_version == '19' and dbtype == 'local':
         return "MyMusic82.db"
     elif installed_version == '19' and dbtype == 'mysql':
-        return "82"
+        return "MyMusic82"
     elif installed_version == '20'  and dbtype == 'local':
         return "MyMusic82.db"
     elif installed_version == '20' and dbtype == 'mysql':
-        return "82"
+        return "MyMusic82"
     elif installed_version == '21'  and dbtype == 'local':
         return "MyMusic83.db"
     elif installed_version == '21' and dbtype == 'mysql':
-        return "83"
+        return "MyMusic83"
     elif installed_version == '22'  and dbtype == 'local':
-        return "MyMusic83.db"
+        return "MyMusic84.db"
     elif installed_version == '22' and dbtype == 'mysql':
-        return "83"         
+        return "MyMusic84"         
     return ""  
 
 
 def getteDatabaseName():
+
+    if settings('dbmode') == "Auto" and settings('autotexturesdb') != 'None':
+        return settings('autotexturesdb') + '.db'
     installed_version = get_installedversion()
     if installed_version == '19':
         return "Textures13.db"
@@ -146,13 +213,14 @@ def parseConfig(config_file, database, dbtype):
             dbname = None 
             if vconfig.find('name') != None:
                 dbname = vconfig.find('name').text
-            dbver = getDatabaseName(dbtype)
-            if settings('dbvidname') != 'Default':
-                dbname = settings('dbvidname') 
-            elif dbname != None:
-                dbname = dbname + dbver
             else:
-                dbname = 'MyVideos' + dbver
+                dbname = getDatabaseName(dbtype)
+            #if settings('dbvidname') != 'Default':
+            #    dbname = settings('dbvidname') 
+            #elif dbname != None:
+            #    dbname = dbname + dbver
+            #else:
+            #    dbname = 'MyVideos' + dbver
             xbmc.log('KS Cleaner parse:' + ' ' + type + ' ' + host + ' ' + port + ' ' + user + ' ' \
             + passw + ' ' + dbname , xbmc.LOGDEBUG)
             config = {
@@ -206,13 +274,14 @@ def parseConfig(config_file, database, dbtype):
             dbname = None  
             if mconfig.find('name') != None:
                 dbname = mconfig.find('name').text
-            dbver = getmuDatabaseName(dbtype)
-            if settings('dbmusname') != 'Default':
-                dbname = settings('dbmusname') 
-            elif dbname != None:
-                dbname = dbname + dbver
             else:
-                dbname = 'MyMusic' + dbver
+                dbname = getmuDatabaseName(dbtype)
+            #if settings('dbmusname') != 'Default':
+            #    dbname = settings('dbmusname') 
+            #elif dbname != None:
+            #    dbname = dbname + dbver
+            #else:
+            #    dbname = 'MyMusic' + dbver
             xbmc.log('KS Cleaner parse:' + ' ' + type + ' ' + host + ' ' + port + ' ' + user + ' ' \
             + passw + ' ' + dbname , xbmc.LOGDEBUG)
             config = {
@@ -233,15 +302,29 @@ def parseConfig(config_file, database, dbtype):
         return None
 
 
-def openKodiDB(dbtype):                               #  Open Kodi database
+def openKodiDB(dbtype, logging = 'no'):                       #  Open Kodi video database
 
     if dbtype == 'local':
         try:
             from sqlite3 import dbapi2 as sqlite
         except:
             from pysqlite2 import dbapi2 as sqlite
-                      
-        DB = os.path.join(xbmcvfs.translatePath("special://database"), getDatabaseName(dbtype))
+
+        ldbname = settings('dblvidname')
+        if '.db' in ldbname.lower():
+            dbname = ldbname
+        else:
+            dbname = getDatabaseName(dbtype)                      
+        DB = os.path.join(xbmcvfs.translatePath("special://database"), dbname)
+
+        if not os.path.isfile(DB):
+             kgenlog = "KS Cleaner Kodi video database file not found: " + dbname
+             kgenlogUpdate(kgenlog)
+             xbmcgui.Dialog().ok(translate(30308), translate(30372).replace('MySQL', '') + " \n" + dbname)
+             sys.exit()
+        elif logging.lower() == 'yes':
+             kgenlog = "KS Cleaner Kodi video database found: " + dbname
+             kgenlogUpdate(kgenlog)
         db = sqlite.connect(DB)
 
         return(db)
@@ -291,15 +374,31 @@ def openKodiDB(dbtype):                               #  Open Kodi database
             xbmcgui.Dialog().ok(translate(30303), translate(30372))
 
 
-def openKodiMuDB(dbtype):                           #  Open Kodi music database
+def openKodiMuDB(dbtype, logging = 'no'):                  #  Open Kodi music database
 
     if dbtype == 'local':
         try:
             from sqlite3 import dbapi2 as sqlite
         except:
             from pysqlite2 import dbapi2 as sqlite
-                      
-        DB = os.path.join(xbmcvfs.translatePath("special://database"), getmuDatabaseName(dbtype))
+
+        ldbname = settings('dblmusname')
+        if '.db' in ldbname.lower():
+            dbname = ldbname
+        else:
+            dbname = getmuDatabaseName(dbtype)   
+                   
+        DB = os.path.join(xbmcvfs.translatePath("special://database"), dbname)
+
+        if not os.path.isfile(DB):
+             kgenlog = "KS Cleaner Kodi music database file not found: " + dbname
+             kgenlogUpdate(kgenlog)
+             xbmcgui.Dialog().ok(translate(30308), translate(30373).replace('MySQL', '') + " \n" + dbname)
+             sys.exit()
+        elif logging.lower() == 'yes':
+             kgenlog = "KS Cleaner Kodi music database found: " + dbname
+             kgenlogUpdate(kgenlog)
+
         db = sqlite.connect(DB)
 
         return(db)  
@@ -349,13 +448,23 @@ def openKodiMuDB(dbtype):                           #  Open Kodi music database
             xbmcgui.Dialog().ok(translate(30308), translate(30373))
 
 
-def openKodiTeDB():                                  #  Open Kodi textures database
+def openKodiTeDB(logging = 'no'):                      #  Open Kodi textures database
     try:
         from sqlite3 import dbapi2 as sqlite
     except:
         from pysqlite2 import dbapi2 as sqlite
-                      
-    DB = os.path.join(xbmcvfs.translatePath("special://database"), getteDatabaseName())
+
+    dbname = getteDatabaseName()                  
+    DB = os.path.join(xbmcvfs.translatePath("special://database"), dbname)
+
+    if not os.path.isfile(DB):
+         kgenlog = "KS Cleaner Kodi textures database file not found: " + dbname
+         kgenlogUpdate(kgenlog)
+         xbmcgui.Dialog().ok(translate(30308), translate(30455) + " \n" + dbname)
+         sys.exit()
+    elif logging.lower() == 'yes':
+         kgenlog = "KS Cleaner Kodi textures database found: " + dbname
+         kgenlogUpdate(kgenlog)
     db = sqlite.connect(DB)
 
     return(db)  
@@ -394,7 +503,48 @@ def openKodiOutDB(dbtype, fcopy='no'):                    #  Open Kodi output da
         db = sqlite.connect(DB)
     else:
         db = ''
-    return[db, ppart, dbpath, DB]   
+    return[db, ppart, dbpath, DB]
+
+
+def vftUpdate(action, fileId, dbtype, playcount = 'none'):      # Update / delete files from video file table 
+
+        dbfile = openKodiDB(dbtype)                             # Open Kodi video database
+        
+        if action == 'playcount' and playcount == 1:
+            if dbtype == 'mysql':
+                kcursor = dbfile.cursor()
+                varquery = list([playcount, fileId])
+                uquery = "UPDATE files SET playCount = %d and WHERE idFile = %d"
+                kcursor.execute(uquery, varquery)
+                kcursor.close() 
+            else:
+                dbfile.execute('UPDATE files SET playCount = ? WHERE idFile = ?', (playcount, fileId,))
+        elif action == 'playcount' and playcount == 0:
+            if dbtype == 'mysql':
+                kcursor = dbfile.cursor()
+                varquery = list([fileId])
+                uquery = "UPDATE files SET playCount = NULL, lastPlayed=NULL WHERE idFile = %d"
+                kcursor.execute(uquery, varquery)
+                kcursor.close()
+            else:
+                dbfile.execute('UPDATE files SET playCount = NULL, lastPlayed=NULL WHERE idFile = ?', (fileId,))
+        dbfile.commit()
+        dbfile.close()
+
+
+def vbkUpdate(action, fileId, dbtype):      			# Update / delete files from video bookmark table 
+
+        dbfile = openKodiDB(dbtype)                             # Open Kodi video database
+        
+        if action == 'delete':
+            if dbtype == 'mysql':
+                kcursor = dbfile.cursor()
+                kcursor.execute("DELETE from actor bookmark idFile = %s"% var1)
+                kcursor.close() 
+            else:
+                dbfile.execute('DELETE FROM bookmark  WHERE idFile = ?', (fileId,))
+        dbfile.commit()
+        dbfile.close()
  
 
 def checkKscleanDB():                                   #  Verify Kscleaner database
@@ -426,6 +576,21 @@ def checkKscleanDB():                                   #  Verify Kscleaner data
     except Exception as e:
         xbmc.log('KS Cleaner logging database check error.', xbmc.LOGERROR)
         printexception()
+
+
+def checkLocalDBs():                                    # Verifies local database files exist
+
+        dbtype = settings('dbtype')
+        mudbtype = settings('mudbtype')
+
+        if dbtype == 'local':
+            openKodiDB(dbtype, 'yes')
+
+        if mudbtype == 'local':
+            openKodiMuDB(dbtype, 'yes')
+
+        openKodiTeDB('yes')
+
 
 
 def kgenlogUpdate(kgenlog, kdlog = 'Yes', dbfile = None):  #  Add logs to DB
