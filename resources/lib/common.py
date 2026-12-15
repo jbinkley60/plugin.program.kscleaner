@@ -78,9 +78,9 @@ def getDatabaseName(dbtype):
     elif installed_version == '21' and dbtype == 'mysql':
         return "MyVideos131"
     elif installed_version == '22'  and dbtype == 'local':
-        return "MyVideos149.db"
+        return "MyVideos150.db"
     elif installed_version == '22' and dbtype == 'mysql':
-        return "MyVideos149"
+        return "MyVideos150"
        
     return "" 
 
