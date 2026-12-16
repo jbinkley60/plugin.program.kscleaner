@@ -334,7 +334,7 @@ def vdbAnalysis(vtable, dbtype):                        # Analyze table
                 (SELECT idMovie FROM movie) and media_type = 'movie'")
                 mlist = kcursor.fetchall()
                 kcursor.execute("SELECT * FROM actor_link WHERE media_id not in      \
-                (SELECT idEpisode FROM episode) and media_type = 'espisode'")
+                (SELECT idEpisode FROM episode) and media_type = 'episode'")
                 elist = kcursor.fetchall()
                 kcursor.execute("SELECT * FROM actor_link WHERE media_id not in      \
                 (SELECT idShow FROM tvshow) and media_type = 'tvshow'")
@@ -428,13 +428,13 @@ def vdbAnalysis(vtable, dbtype):                        # Analyze table
                     'Yes', acomment))
                 outdb.commit()
 
-            if len(alist) > 0:                            # Add seasons unmatcheds
-                for a in range(len(alist)):
+            if len(slist) > 0:                            # Add links whose season is missing
+                for a in range(len(slist)):
                     acomment = analcolor + "{:<45}".format('actor_link table seasons unmatched')     \
-                    +  '[/COLOR]' + "{:10d}".format(int(alist[a][0])) + "{:10d}".format(int(alist[a][1])) \
-                    +   "{:<8}".format(' ') + "{:<16}".format(str(alist[a][2]))
+                    +  '[/COLOR]' + "{:10d}".format(int(slist[a][0])) + "{:10d}".format(int(slist[a][1])) \
+                    +   "{:<8}".format(' ') + "{:<16}".format(str(slist[a][2]))
                     outdb.execute('INSERT OR REPLACE into vdb_temp(actor_id, media_id, media_type,        \
-                    clean, comments) values (?, ?, ?, ?, ?)', (alist[a][0], alist[a][1], alist[a][2],     \
+                    clean, comments) values (?, ?, ?, ?, ?)', (slist[a][0], slist[a][1], slist[a][2],     \
                     'Yes', acomment))
                 outdb.commit()                         
             outdb.close()
