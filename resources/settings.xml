@@ -49,6 +49,11 @@
 					</constraints>
 					<control type="spinner" format="string"/>
 				</setting>
+				<setting id="mysql_log_credentials" type="boolean" label="30460" help="30626">
+					<level>0</level>
+					<default>true</default>
+					<control type="toggle"/>
+				</setting>
 				<setting id="dbvidname" type="string" label="30377" help="30603">
 					<level>0</level>
 					<default>None</default>
