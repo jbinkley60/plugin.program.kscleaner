@@ -41,6 +41,7 @@ def displayMenu():                                              # Display menu
     menuitem11 = translate(30436)    				# Video artwork validation
 
     while True:
+        kvfile = kmfile = kcfile = kcursor = kmcursor = None
         try:
             dbtype = settings('dbtype')
             mudbtype = settings('mudbtype')
@@ -49,7 +50,6 @@ def displayMenu():                                              # Display menu
             vartworkv = settings('vartworkv')                    # Video artwork validation setting
             kvfile = openKodiDB(dbtype)                          # Open Kodi video database
             kmfile = openKodiMuDB(mudbtype)                      # Open Kodi music database
-            kcursor = kmcursor = 0
             if not kvfile or not kmfile:
                 break
             kcfile = openKscleanDB()                             # Open Kscleaner database
@@ -119,25 +119,20 @@ def displayMenu():                                              # Display menu
             ddialog = xbmcgui.Dialog()    
             vdate = ddialog.select(translate(30306), pselect)
             xbmc.log('Kodi selective cleaner selection is: ' + pselect[vdate], xbmc.LOGDEBUG)
-            del curpf
-            if kcursor:
-                kcursor.close()
-            if kmcursor:
-                kmcursor.close()      
-            kvfile.close()
-            kcfile.close()
-            kmfile.close()     
-        except Exception as e:
+        except Exception:
             xbmc.log('KS Cleaner main menu error. ', xbmc.LOGERROR)
-            del curpf             
-            kvfile.close()
-            kcfile.close()
-            kmfile.close()
             printexception()
             perfdialog = xbmcgui.Dialog()
             dialog_text = translate(30309) + ' ' + translate(30310)
             perfdialog.ok(translate(30308), dialog_text)
-            break            
+            break
+        finally:
+            for resource in (kcursor, kmcursor, kcfile, kmfile, kvfile):
+                if resource is not None:
+                    try:
+                        resource.close()
+                    except Exception:
+                        xbmc.log('KS Cleaner main menu could not close a database resource.', xbmc.LOGWARNING)
 
         if vdate < 0:                                            # User cancel
             break      
