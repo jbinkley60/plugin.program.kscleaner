@@ -428,7 +428,7 @@ def vdbAnalysis(vtable, dbtype):                        # Analyze table
                     'Yes', acomment))
                 outdb.commit()
 
-            if len(slist) > 0:                            # Add seasons unmatcheds
+            if len(slist) > 0:                            # Add links whose season is missing
                 for a in range(len(slist)):
                     acomment = analcolor + "{:<45}".format('actor_link table seasons unmatched')     \
                     +  '[/COLOR]' + "{:10d}".format(int(slist[a][0])) + "{:10d}".format(int(slist[a][1])) \
