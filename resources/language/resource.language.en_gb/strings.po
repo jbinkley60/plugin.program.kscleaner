@@ -656,6 +656,10 @@ msgctxt "#30459"
 msgid "Hidden variable"
 msgstr ""
 
+msgctxt "#30460"
+msgid "Include credential values in MySQL debug logs"
+msgstr ""
+
 msgctxt "#30600"
 msgid "Select the number of database backups to keep.  The range is 1-20.  10 is the default. 0 is no limit."
 msgstr ""
@@ -758,4 +762,8 @@ msgstr ""
 
 msgctxt "#30625"
 msgid "This option selects how the Kodi databae numbers are identified.  Automatic is for Kodi 22 and higher and will be determined by Kodi.  Default is set by the Mezzmo Kodi addon default setting.  Manual allows you to assign your own database number. Auto is the default setting."
+msgstr ""
+
+msgctxt "#30626"
+msgid "Warning: Enabled (default) may show your MySQL username and password in logs. Disable before collecting logs for sharing; this does not redact existing logs."
 msgstr ""

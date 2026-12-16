@@ -20,6 +20,23 @@ def settings(setting, value = None):
         return xbmcaddon.Addon().getSetting(setting)  
 
 
+def _mysql_log_credentials():
+    # Preserve the existing behavior for profiles without this setting yet.
+    return settings('mysql_log_credentials') != 'false'
+
+
+def _mysql_log_value(value):
+    return value if _mysql_log_credentials() else '[redacted]'
+
+
+def _mysql_connector_error(err):
+    if _mysql_log_credentials():
+        return str(err)
+    if type(err.errno) is int:
+        return 'code {} (details redacted)'.format(err.errno)
+    return '[redacted]'
+
+
 def getPythonVersion():                 # get Python version
 
     pythinfo = sys.version_info
@@ -221,8 +238,8 @@ def parseConfig(config_file, database, dbtype):
             #    dbname = dbname + dbver
             #else:
             #    dbname = 'MyVideos' + dbver
-            xbmc.log('KS Cleaner parse:' + ' ' + type + ' ' + host + ' ' + port + ' ' + user + ' ' \
-            + passw + ' ' + dbname , xbmc.LOGDEBUG)
+            xbmc.log('KS Cleaner parse:' + ' ' + type + ' ' + host + ' ' + port + ' ' + _mysql_log_value(user) + ' ' \
+            + _mysql_log_value(passw) + ' ' + dbname , xbmc.LOGDEBUG)
             config = {
                      'user': user,
                      'password': passw,
@@ -282,8 +299,8 @@ def parseConfig(config_file, database, dbtype):
             #    dbname = dbname + dbver
             #else:
             #    dbname = 'MyMusic' + dbver
-            xbmc.log('KS Cleaner parse:' + ' ' + type + ' ' + host + ' ' + port + ' ' + user + ' ' \
-            + passw + ' ' + dbname , xbmc.LOGDEBUG)
+            xbmc.log('KS Cleaner parse:' + ' ' + type + ' ' + host + ' ' + port + ' ' + _mysql_log_value(user) + ' ' \
+            + _mysql_log_value(passw) + ' ' + dbname , xbmc.LOGDEBUG)
             config = {
                      'user': user,
                      'password': passw,
@@ -295,7 +312,8 @@ def parseConfig(config_file, database, dbtype):
             return config
 
     except:
-        printexception()
+        if _mysql_log_credentials():
+            printexception()
         kgenlog = "There is a problem with your MySQL configuration"
         kgenlogUpdate(kgenlog)
         xbmcgui.Dialog().ok(translate(30308), translate(30368))
@@ -350,7 +368,7 @@ def openKodiDB(dbtype, logging = 'no'):                       #  Open Kodi video
                      return (db)
                  except mysql.connector.Error as err:
                      if err.errno == 1045:
-                         kgenlog = "KS Cleaner MySQL server userid / password error: " + config['user']
+                         kgenlog = "KS Cleaner MySQL server userid / password error: " + _mysql_log_value(config['user'])
                          xbmcgui.Dialog().ok(translate(30308), kgenlog)
                          kgenlogUpdate(kgenlog)
                      elif err.errno == 1049:
@@ -364,11 +382,12 @@ def openKodiDB(dbtype, logging = 'no'):                       #  Open Kodi video
                      else:
                          kgenlog = "KS Cleaner could not connect to your MySQL server " + config['host']
                          xbmcgui.Dialog().ok(translate(30308), kgenlog)
-                         kgenlog = 'KS Cleaner MySQL error: ' + str(err)
+                         kgenlog = 'KS Cleaner MySQL error: ' + _mysql_connector_error(err)
                          kgenlogUpdate(kgenlog)
                  
         except:
-            printexception()
+            if _mysql_log_credentials():
+                printexception()
             kgenlog = "There is a problem opening your MySQL video database. "
             kgenlogUpdate(kgenlog)
             xbmcgui.Dialog().ok(translate(30303), translate(30372))
@@ -424,7 +443,7 @@ def openKodiMuDB(dbtype, logging = 'no'):                  #  Open Kodi music da
                      return (db)
                  except mysql.connector.Error as err:
                      if err.errno == 1045:
-                         kgenlog = "KS Cleaner MySQL server userid / password error: " + config['user']
+                         kgenlog = "KS Cleaner MySQL server userid / password error: " + _mysql_log_value(config['user'])
                          xbmcgui.Dialog().ok(translate(30308), kgenlog)
                          kgenlogUpdate(kgenlog)
                      elif err.errno == 1049:
@@ -438,11 +457,12 @@ def openKodiMuDB(dbtype, logging = 'no'):                  #  Open Kodi music da
                      else:
                          kgenlog = "KS Cleaner could not connect to your MySQL server " + config['host']
                          xbmcgui.Dialog().ok(translate(30308), kgenlog)
-                         kgenlog = 'KS Cleaner MySQL error: ' + str(err)
+                         kgenlog = 'KS Cleaner MySQL error: ' + _mysql_connector_error(err)
                          kgenlogUpdate(kgenlog)
                  
         except:
-            printexception()
+            if _mysql_log_credentials():
+                printexception()
             kgenlog = "There is a problem opening your MySQL music database."
             kgenlogUpdate(kgenlog)
             xbmcgui.Dialog().ok(translate(30308), translate(30373))
