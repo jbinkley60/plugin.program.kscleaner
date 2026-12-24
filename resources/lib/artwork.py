@@ -32,9 +32,6 @@ def analyzeArtwork(dbtype):                                                  # A
         xbmc.log('KS Cleaner video artwork media_types: ' + str(media_types), xbmc.LOGDEBUG)
         kvfile.close()
 
-        xbmc.executebuiltin('Dialog.Close(all, true)')
-        xbmc.sleep(200)
-
         if len(media_types) == 0:
             artdialog = xbmcgui.Dialog()
             kgenlog = 'No Video Artwork Validation Media Types found in art table'
@@ -157,10 +154,7 @@ def checkArt(artList, detailedlog, csv = 'no'):
             logdb.execute('CREATE TABLE IF NOT EXISTS art_temp (art_id INTEGER, media_type TEXT, type TEXT,  \
             status TEXT, url TEXT)')
             logdb.execute('DELETE FROM art_temp')
-            logdb.commit()
-
-        xbmc.executebuiltin('Dialog.Close(all, true)')
-        xbmc.sleep(200)
+            logdb.commit() 
 
         if artcount > 500:
             msgdialogprogress = xbmcgui.DialogProgress()
@@ -170,9 +164,15 @@ def checkArt(artList, detailedlog, csv = 'no'):
             msgdialogprogress.create(dialoghead, dialogmsgs)
             msgdialogprogress.update(0, translate(30446))  
 
-        found = notfound = skipped = pcount = 0
+        found = notfound = skipped = pcount = missing = 0
         for art in artList:
-            if art[3][:4].lower() == 'http':
+            #xbmc.log("KCleaner current URL: " + str(art), xbmc.LOGINFO)
+            if art[3] == None:
+                if detailedlog == 'true':
+                    kgenlogUpdate('Artwork check skipped for art_id: ' + art[1], 'No', logdb)
+                missing += 1
+                art_status = 'Skipped Missing'                
+            elif 'http' in art[3].lower():
                 if detailedlog == 'true':
                     kgenlogUpdate('Artwork check skipped for URL: ' + art[3], 'No', logdb)
                 skipped += 1
@@ -201,14 +201,11 @@ def checkArt(artList, detailedlog, csv = 'no'):
             msgdialogprogress.close()
 
         logdb.commit()
-        logdb.close()
-
-        xbmc.executebuiltin('Dialog.Close(all, true)')
-        xbmc.sleep(200)
+        logdb.close()                
                 
         artdialog = xbmcgui.Dialog()
-        dialog_text = translate(30447) + str(skipped) + '\n' + translate(30448)  + str(found) + \
-        '\n' + translate(30449)  + str(notfound)
+        dialog_text = translate(30447) + str(skipped) + '\n' + translate(30461) + str(missing) \
+        + '\n' + translate(30448)  + str(found) + '\n' + translate(30449)  + str(notfound)
         artdialog.ok(translate(30450) + str(artcount) + translate(30451), dialog_text)
 
         kgenlogUpdate('Video Artwork Validation Results: ' + dialog_text.replace('\n', ' '), 'No')
@@ -218,7 +215,8 @@ def cleanArt(dbtype):                                                    # Remoe
 
         logdb = openKscleanDB()
 
-        aurpf = logdb.execute('SELECT * FROM art_temp WHERE status like ?', ('%not found%',))
+        aurpf = logdb.execute('SELECT * FROM art_temp WHERE status like ? or status like ?',  \
+        ('%not found%', '%missing%'))
         artuples = aurpf.fetchall()
         artlen = len(artuples)
         logdb.close()
@@ -228,9 +226,6 @@ def cleanArt(dbtype):                                                    # Remoe
         if artlen == 0:
             kgenlogUpdate('KS Cleaner Video Artwork Validation Results - No artwork to clean', 'No')
             return
-
-        xbmc.executebuiltin('Dialog.Close(all, true)')
-        xbmc.sleep(200)
         
         dialoghead = translate(30436) + " - " + str(artlen) + " " + translate(30327)
         dialogmsg = translate(30621)

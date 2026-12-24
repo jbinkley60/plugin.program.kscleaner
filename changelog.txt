@@ -78,8 +78,16 @@
 - Added setting for automatic database backup reminders
 - Updated support for Kodi 22 RC 2 release
 - Added database detection setting to support automatically detecting database versions beginning with Kodi 22
-
-
+1.0.10a
+- Fixed issue with Video Art Validation where a missing artwork entry would cause a validation error stopping analysis
+1.0.10b
+- Improved Video Art Validation skipping for both http and https hosted artwork URLs.  Previously only http was skipped.
+- Added missing artwork entries to the Video Art Validation cleaning function in addition to missing artwork files
+1.0.10c
+- PR #9 - Fixed a bug with seasons and standardized episode analyzer structure
+- PR #10 - Added setting to mask SQL passwords in debug logs
+- PR #11 - Improved error handling and logging on database connection failures on startup
+- Fixed a few typos in English - GB language file 
 
   
 

@@ -660,6 +660,10 @@ msgctxt "#30460"
 msgid "Include credential values in MySQL debug logs"
 msgstr ""
 
+msgctxt "#30461"
+msgid "No artwork entry: "
+msgstr ""
+
 msgctxt "#30600"
 msgid "Select the number of database backups to keep.  The range is 1-20.  10 is the default. 0 is no limit."
 msgstr ""
